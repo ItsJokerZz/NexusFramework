@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>libdebug</AssemblyName>
+    <RootNamespace>libdebug</RootNamespace>
+    <Description>ps4debug's libdebug API for PS4 and PS5, on NexusFramework.</Description>
+    <Version>1.3.0</Version>
+    <AssemblyVersion>1.3.0.0</AssemblyVersion>
+  </PropertyGroup>
+</Project>

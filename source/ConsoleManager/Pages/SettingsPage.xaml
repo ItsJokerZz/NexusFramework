@@ -1,0 +1,105 @@
+<UserControl x:Class="ConsoleManager.Pages.SettingsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition Width="1.3*" />
+        </Grid.ColumnDefinitions>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Heading}" Text="Appearance" Margin="0,0,0,14" />
+                    <CheckBox x:Name="Light" Content="Light theme" Click="OnLook" />
+                    <TextBlock Style="{StaticResource Label}" Text="Accent" Margin="0,18,0,8" />
+                    <WrapPanel x:Name="Accents" />
+                    <DockPanel Margin="0,10,0,8">
+                        <Button x:Name="ResetColors" DockPanel.Dock="Right" Content="Reset" Height="26" Padding="10,0" Click="OnResetColors" />
+                        <TextBlock Style="{StaticResource Label}" Text="Your own colors" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <WrapPanel x:Name="OwnColors" />
+                    <CheckBox x:Name="Private" Content="Hide addresses and IDs" Margin="0,14,0,0" Click="OnPrivate" />
+                </StackPanel>
+            </Border>
+
+            <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,12,0,0">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Heading}" Text="NexusFramework" Margin="0,0,0,10" />
+                    <WrapPanel x:Name="NexusButtons" DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                        <Button Content="Restart Nexus" Margin="0,0,6,0" Click="OnRestart" />
+                        <Button Style="{StaticResource Dangerous}" Content="Unload" Click="OnUnload" />
+                    </WrapPanel>
+                    <StackPanel>
+                        <TextBlock x:Name="Versions" Style="{StaticResource Quiet}" FontSize="13" LineHeight="22" />
+                        <CheckBox x:Name="DebugTools" Content="ps4debug and Frame4 tools" Margin="0,16,0,6" Click="OnDebugTools" />
+                        <TextBlock x:Name="DebugText" Style="{StaticResource Quiet}" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <Grid Grid.Column="2" x:Name="ConsoleSide">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="1.4*" />
+                <RowDefinition Height="12" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+
+            <Border Style="{StaticResource Card}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <Button DockPanel.Dock="Right" Content="Add" Click="OnAddStartup" />
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Heading}" Text="Startup commands" />
+                            <TextBlock Style="{StaticResource Quiet}" Text="Run on the console when Nexus or a game starts" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Grid>
+                        <ListBox x:Name="Startup">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="&#xE74D;" ToolTip="Remove" Click="OnRemoveStartup" />
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Text}" Style="{StaticResource Quiet}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock x:Name="NoStartup" Style="{StaticResource Quiet}" Text="None yet" VerticalAlignment="Center" HorizontalAlignment="Center" />
+                    </Grid>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Row="2" Style="{StaticResource Card}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <TextBlock Style="{StaticResource Heading}" Text="Allowed devices" />
+                        <TextBlock Style="{StaticResource Quiet}" Text="Addresses that may use Nexus on this console, one per line. Empty allows everyone." />
+                    </StackPanel>
+                    <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Save" MinWidth="80" Click="OnSaveAccess" />
+                        <TextBlock x:Name="AccessText" Style="{StaticResource Quiet}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBox x:Name="Access" Style="{StaticResource Area}" FontFamily="{StaticResource Mono}" Tag="Everyone on the network" />
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <Border x:Name="NoConsole" Grid.Column="2" Style="{StaticResource Card}">
+            <StackPanel VerticalAlignment="Center">
+                <TextBlock Style="{StaticResource Glyph}" FontSize="32" Text="&#xE839;" Foreground="{DynamicResource Muted}" />
+                <TextBlock Style="{StaticResource Quiet}" Text="Connect to a console to change its settings" TextAlignment="Center" Margin="0,12,0,0" />
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

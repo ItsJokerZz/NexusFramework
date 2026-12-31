@@ -1,0 +1,112 @@
+<UserControl x:Class="ConsoleManager.Pages.PayloadsPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="When" />
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition />
+            <ColumnDefinition Width="12" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition />
+                <RowDefinition x:Name="ConsoleRow" Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Border Style="{StaticResource Card}" AllowDrop="True" Drop="OnDropPayload">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Add payload" Click="OnAdd" />
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource Heading}" Text="Payloads" />
+                            <TextBlock x:Name="LoaderText" Style="{StaticResource Quiet}" />
+                        </StackPanel>
+                    </DockPanel>
+                    <Grid>
+                        <ListBox x:Name="Payloads">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="&#xE711;" FontSize="11" ToolTip="Remove from this list" Click="OnRemove" />
+                                        <Button DockPanel.Dock="Right" Content="Send" Margin="8,0,2,0" Click="OnSend" />
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Folder}" Style="{StaticResource Quiet}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <StackPanel x:Name="Empty" VerticalAlignment="Center" IsHitTestVisible="False">
+                            <TextBlock Style="{StaticResource Glyph}" FontSize="30" Text="&#xE724;" Foreground="{DynamicResource Muted}" />
+                            <TextBlock Style="{StaticResource Quiet}" Text="Drop payloads here to keep them one click away" TextAlignment="Center" Margin="0,10,0,0" />
+                        </StackPanel>
+                    </Grid>
+                </DockPanel>
+            </Border>
+
+            <Border x:Name="ConsoleCard" Grid.Row="1" Style="{StaticResource Card}" Margin="0,12,0,0" Visibility="Collapsed">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <TextBlock Style="{StaticResource Heading}" Text="On the console" />
+                        <TextBlock x:Name="ConsoleFolder" Style="{StaticResource Quiet}" />
+                    </StackPanel>
+                    <ListBox x:Name="OnConsole">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Send" Margin="8,0,2,0" Click="OnSendConsole" />
+                                    <TextBlock DockPanel.Dock="Right" Text="{Binding Size}" Style="{StaticResource Quiet}" VerticalAlignment="Center" Margin="10,0,4,0" />
+                                    <TextBlock Text="{Binding Entry.Name}" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <Border Grid.Column="2" Style="{StaticResource Card}">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Top">
+                    <TextBlock Style="{StaticResource Heading}" Text="Install packages" />
+                    <TextBlock Style="{StaticResource Quiet}" Text="A link, or the path of a .pkg on the console. One per line." />
+                    <TextBox x:Name="Packages" Style="{StaticResource Area}" Height="92" Margin="0,10,0,0" Tag="https://example.com/game.pkg" />
+                    <DockPanel Margin="0,10,0,14">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Install" MinWidth="90" Click="OnInstall" />
+                        <CheckBox x:Name="Overwrite" Content="Replace an installed copy" VerticalAlignment="Center" />
+                    </DockPanel>
+                </StackPanel>
+                <Grid>
+                    <ListBox x:Name="Installs">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel>
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Visibility="{Binding Active, Converter={StaticResource When}}">
+                                            <Button Style="{StaticResource Icon}" Width="26" Height="26" FontSize="11" Content="{Binding PauseGlyph}" ToolTip="{Binding PauseText}" Click="OnPauseInstall" />
+                                            <Button Style="{StaticResource Icon}" Width="26" Height="26" FontSize="11" Content="&#xE711;" ToolTip="Cancel" Click="OnCancelInstall" />
+                                        </StackPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding State}" Style="{StaticResource Quiet}" Margin="10,0,0,0" />
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
+                                    <ProgressBar Value="{Binding Percent, Mode=OneWay}" Margin="0,8,0,0" />
+                                    <TextBlock Text="{Binding Text}" Style="{StaticResource Quiet}" Margin="0,6,0,0" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <StackPanel x:Name="NoInstalls" VerticalAlignment="Center" IsHitTestVisible="False">
+                        <TextBlock Style="{StaticResource Glyph}" FontSize="30" Text="&#xE896;" Foreground="{DynamicResource Muted}" />
+                        <TextBlock Style="{StaticResource Quiet}" Text="Installs show up here" TextAlignment="Center" Margin="0,10,0,0" />
+                    </StackPanel>
+                </Grid>
+            </DockPanel>
+        </Border>
+    </Grid>
+</UserControl>

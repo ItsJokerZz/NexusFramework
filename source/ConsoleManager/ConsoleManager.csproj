@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ConsoleManager</RootNamespace>
+    <AssemblyName>NexusConsoleManager</AssemblyName>
+    <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
+    <Product>Nexus Console Manager</Product>
+    <Version>1.0.0</Version>
+    <Authors>ItsJokerZz</Authors>
+    <Copyright>GPL-3.0 | Copyright © 2024-2026 ItsJokerZz</Copyright>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+    <DebugType>none</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\icon.ico" />
+    <ProjectReference Include="..\libraries\.NET\NexusFramework.csproj" />
+  </ItemGroup>
+
+</Project>

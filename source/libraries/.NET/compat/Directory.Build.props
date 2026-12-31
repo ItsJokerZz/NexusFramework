@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <DebugType>none</DebugType>
+    <OutputPath>$(MSBuildThisFileDirectory)..\bin\$(Configuration)\</OutputPath>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <NeutralLanguage>en</NeutralLanguage>
+    <Authors>ItsJokerZz</Authors>
+    <PackageProjectUrl>https://www.GitHub.com/ItsJokerZz/NexusFramework</PackageProjectUrl>
+    <JsonVersion>10.0.7</JsonVersion>
+  </PropertyGroup>
+</Project>

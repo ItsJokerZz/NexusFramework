@@ -1,0 +1,77 @@
+<UserControl x:Class="ConsoleManager.Pages.FilesPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Border Style="{StaticResource Card}" AllowDrop="True" Drop="OnDropFiles">
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <Button Style="{StaticResource Icon}" Content="&#xE74A;" ToolTip="Up one folder" Click="OnUp" />
+                <Button Style="{StaticResource Icon}" Content="&#xE72C;" ToolTip="Reload" Click="OnReload" Margin="0,0,6,0" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Upload" Margin="8,0,0,0" Click="OnUpload" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="&#xE71B;" ToolTip="Download a web address to this folder" Click="OnFetch" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="&#xE8A5;" ToolTip="New file" Click="OnNewFile" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="&#xE721;" ToolTip="Search this folder and below" Click="OnSearch" />
+                <Button DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="&#xE8F4;" ToolTip="New folder" Click="OnNewFolder" />
+                <ComboBox x:Name="Places" DockPanel.Dock="Right" Width="150" Margin="8,0,4,0" SelectionChanged="OnPlace" />
+                <TextBox x:Name="PathBox" FontFamily="{StaticResource Mono}" KeyDown="OnPathKey" />
+            </DockPanel>
+
+            <ItemsControl x:Name="Jobs" DockPanel.Dock="Bottom" Focusable="False">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="{DynamicResource Surface2}" CornerRadius="8" Padding="12,8" Margin="0,8,0,0">
+                            <DockPanel>
+                                <Button DockPanel.Dock="Right" Content="Cancel" Height="28" Margin="12,0,0,0" Click="OnCancelJob" />
+                                <StackPanel VerticalAlignment="Center">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Text}" Style="{StaticResource Quiet}" Margin="10,0,0,0" />
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                    </DockPanel>
+                                    <ProgressBar Value="{Binding Percent, Mode=OneWay}" Margin="0,7,0,0" />
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <TextBlock x:Name="Summary" DockPanel.Dock="Bottom" Style="{StaticResource Quiet}" Margin="0,8,0,0" />
+
+            <ListView x:Name="Entries" SizeChanged="OnSize" MouseDoubleClick="OnOpen" KeyDown="OnKey" ContextMenuOpening="OnMenu">
+                <ListView.ContextMenu>
+                    <ContextMenu>
+                        <MenuItem x:Name="MenuView" Header="Open" Click="OnView" />
+                        <MenuItem x:Name="MenuDownload" Header="Download" Click="OnDownload" />
+                        <MenuItem x:Name="MenuSend" Header="Send as payload" Click="OnSendPayload" />
+                        <MenuItem x:Name="MenuInstall" Header="Install package" Click="OnInstall" />
+                        <MenuItem x:Name="MenuExtract" Header="Extract here" Click="OnExtract" />
+                        <MenuItem x:Name="MenuChecksum" Header="Checksums" Click="OnChecksum" />
+                        <MenuItem x:Name="MenuCopy" Header="Copy to" Click="OnCopyTo" />
+                        <MenuItem x:Name="MenuRename" Header="Rename or move" Click="OnRename" />
+                        <MenuItem x:Name="MenuPlugin" Header="Load into the running game" Click="OnLoadPlugin" />
+                        <MenuItem Header="Permissions" Click="OnPermissions" />
+                        <MenuItem x:Name="MenuProperties" Header="Properties" Click="OnProperties" />
+                        <MenuItem x:Name="MenuPath" Header="Copy path" Click="OnCopyPath" />
+                        <MenuItem Header="Delete" Click="OnDelete" />
+                    </ContextMenu>
+                </ListView.ContextMenu>
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="Name">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Style="{StaticResource Glyph}" Text="{Binding Glyph}" FontSize="15" Margin="0,0,10,0" />
+                                        <TextBlock Text="{Binding Entry.Name}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
+                        <GridViewColumn Header="Size" Width="100" DisplayMemberBinding="{Binding Size}" />
+                        <GridViewColumn Header="Modified" Width="160" DisplayMemberBinding="{Binding Modified}" />
+                        <GridViewColumn Header="Mode" Width="70" DisplayMemberBinding="{Binding Mode}" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </DockPanel>
+    </Border>
+</UserControl>

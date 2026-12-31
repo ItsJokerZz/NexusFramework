@@ -1,182 +1,377 @@
 param(
-    [Parameter(Mandatory=$true, Position=0)]
-    [ValidateSet("build","send","buildsend")]
-    [string]$Command,
+    [Parameter(Position=0)]
+    [ValidateSet("build","send","buildsend","help")]
+    [string]$Command = "help",
 
     [Parameter(Position=1)]
-    [string]$MakeOpt,
+    [string]$Target = "all",
 
     [Parameter(Position=2)]
-    [string]$TargetIP
+    [string]$TargetIP = ""
 )
 
-# -------------------- Logging --------------------
-function Log { param($Level, $Msg)
-    $color = switch ($Level.ToLower()) {
-        "info"  { "Cyan" }
-        "okay"  { "Green" }
-        "warn"  { "Yellow" }
-        "error" { "Red" }
-        default { "White" }
+Set-StrictMode -Version Latest
+$ErrorActionPreference = "Stop"
+
+$IP_FILE = Join-Path $PSScriptRoot ".consoles.json"
+
+$ALL_TARGETS = @("ps4","ps5")
+$PAYLOAD_PORT = @{ ps4 = 9021; ps5 = 9021 }
+$PAYLOAD_PATH = @{
+    ps4 = "console/output/nexus-ps4.elf"
+    ps5 = "console/output/nexus-ps5.elf"
+}
+$NEXUS_PORT  = 2567
+$UNLOAD_TIMEOUT_S  = 8
+$HTTP_TIMEOUT_MS   = 2000
+
+$PS4_SDK = "/opt/ps-payload-sdk/ps4"
+$PS5_SDK = "/opt/ps-payload-sdk/ps5"
+$SOLUTION = "libraries/.NET/NexusFramework.slnx"
+
+function Write-Log {
+    param(
+        [ValidateSet("INFO","OK","WARN","ERROR","STEP")]
+        [string]$Level,
+        [string]$Msg
+    )
+
+    $color = switch ($Level) {
+        "INFO"  { "Cyan"    }
+        "OK"    { "Green"   }
+        "WARN"  { "Yellow"  }
+        "ERROR" { "Red"     }
+        "STEP"  { "Magenta" }
     }
-    Write-Host ("[{0:HH:mm:ss}] [{1}] {2}" -f (Get-Date), $Level.ToUpper(), $Msg) -ForegroundColor $color
+
+    $symbol = switch ($Level) {
+        "INFO"  { "·" }
+        "OK"    { "✓" }
+        "WARN"  { "!" }
+        "ERROR" { "✗" }
+        "STEP"  { "»" }
+    }
+
+    Write-Host ("[{0:HH:mm:ss}] {1} [{2}] {3}" -f (Get-Date), $symbol, $Level, $Msg) `
+        -ForegroundColor $color
 }
 
-function Log-Info  { param($m) Log "INFO" $m }
-function Log-Ok    { param($m) Log "OK"   $m }
-function Log-Warn  { param($m) Log "WARN" $m }
-function Log-Error { param($m) Log "ERROR"$m }
+function Log-Info  { param($m) Write-Log INFO  $m }
+function Log-Ok    { param($m) Write-Log OK    $m }
+function Log-Warn  { param($m) Write-Log WARN  $m }
+function Log-Step  { param($m) Write-Log STEP  $m }
+function Log-Error {
+    param($m)
+    Write-Log ERROR $m
+    exit 1
+}
 
-# -------------------- IP Config --------------------
-$ps4_ip = "192.168.137.34"
-$ps5_ip = "192.168.137.21"
+function Write-Banner {
+    $title = "NexusFramework  -  Build & Deploy"
+    $width = [Math]::Max($title.Length + 8, 52)
 
-function Update-ScriptIP {
-    param ($VarName, $IP)
-    $scriptPath = $PSCommandPath
-    if (-not $scriptPath) { Log-Error "Cannot determine script path."; exit 1 }
-    $content = Get-Content $scriptPath
-    $regex = '^\s*\$' + [regex]::Escape($VarName) + '\s*=\s*"(.*)"\s*$'
-    $found = $false
-    for ($i=0; $i -lt $content.Length; $i++) {
-        if ($content[$i] -match $regex) {
-            $found = $true
-            $currentIP = $matches[1]
-            if ($currentIP -eq $IP) { return }
-            $content[$i] = "`$$VarName = `"$IP`""
-            Set-Content -Path $scriptPath -Value $content -Force
-            Log-Ok "Updated $VarName in script to $IP"
-            return
-        }
+    $totalPad = $width - $title.Length
+    $lp = " " * [Math]::Floor($totalPad / 2)
+    $rp = " " * [Math]::Ceiling($totalPad / 2)
+
+    Write-Host ""
+    Write-Host ("  ╔" + ("═" * $width) + "╗") -ForegroundColor DarkCyan
+    Write-Host ("  ║" + $lp + $title + $rp + "║") -ForegroundColor Cyan
+    Write-Host ("  ╚" + ("═" * $width) + "╝") -ForegroundColor DarkCyan
+    Write-Host ""
+}
+function Write-Section {
+    param([string]$Title)
+    Write-Host ""
+    Write-Host ("  ── $Title " + ("─" * [Math]::Max(0, 44 - $Title.Length))) -ForegroundColor DarkGray
+}
+
+function Show-Usage {
+    Write-Host "  COMMANDS" -ForegroundColor White
+    Write-Host "    build       Build WSL payload + .NET solution"
+    Write-Host "    send        Send existing payload to console"
+    Write-Host "    buildsend   Build then send"
+    Write-Host "    help        Show this menu"
+    Write-Host ""
+    Write-Host "  TARGETS" -ForegroundColor White
+    Write-Host "    ps4 | ps5 | all      (omit for all)"
+    Write-Host ""
+    Write-Host "  USAGE" -ForegroundColor White
+    Write-Host "    ./cmd.ps1 <command> [target] [ip]"
+    Write-Host ""
+    Write-Host "  EXAMPLES" -ForegroundColor White
+    Write-Host "    ./cmd.ps1 build      <target>"
+    Write-Host "    ./cmd.ps1 send       <target>"
+    Write-Host "    ./cmd.ps1 buildsend  <target>"
+    Write-Host ""
+
+    exit
+}
+
+function Get-SavedIPs {
+    $saved = @{}
+    if (Test-Path $IP_FILE) {
+        (Get-Content $IP_FILE -Raw | ConvertFrom-Json).PSObject.Properties |
+            ForEach-Object { $saved[$_.Name] = $_.Value }
     }
-    if (-not $found) {
-        $content += "`$$VarName = `"$IP`""
-        Set-Content -Path $scriptPath -Value $content -Force
-        Log-Ok "Added $VarName in script as $IP"
-    }
+    return $saved
 }
 
 function Resolve-IP {
-    param ($MakeOpt, $TargetIP)
-    $ipVar = switch ($MakeOpt) { "ps4" { "ps4_ip" } "ps5" { "ps5_ip" } default { $null } }
-    if (-not $ipVar) { Log-Error "Unknown console: $MakeOpt"; exit 1 }
-    $currentIP = Get-Variable -Name $ipVar -Scope Script -ValueOnly
-    if ($TargetIP) {
-        if (-not [System.Net.IPAddress]::TryParse($TargetIP,[ref]$null)) { Log-Error "Invalid IP $TargetIP"; exit 1 }
-        Update-ScriptIP -VarName $ipVar -IP $TargetIP
-        return $TargetIP
+    param([string]$Target, [string]$TargetIP)
+
+    $saved = Get-SavedIPs
+
+    if (-not $TargetIP) {
+        if (-not $saved[$Target]) {
+            Log-Error "No IP saved for $Target - pass one once: ./cmd.ps1 send $Target <ip>"
+        }
+        return $saved[$Target]
     }
-    if (-not [string]::IsNullOrWhiteSpace($currentIP)) {
-        Log-Info "$ipVar is already set to $currentIP, using existing value"
-        return $currentIP
+
+    $parsed = $null
+    if (-not [Net.IPAddress]::TryParse($TargetIP, [ref]$parsed)) {
+        Log-Error "Invalid IP address: $TargetIP"
     }
-    Log-Error "$MakeOpt IP not set. Provide TargetIP or set it in the script."
-    exit 1
+
+    if ($saved[$Target] -ne $TargetIP) {
+        $saved[$Target] = $TargetIP
+        $saved | ConvertTo-Json | Set-Content $IP_FILE
+        Log-Ok "Saved $Target -> $TargetIP"
+    }
+
+    return $TargetIP
 }
 
-# -------------------- Build --------------------
-function Run-WSLBuild { param($MakeOpt)
-    $arg = if ($MakeOpt) { " $MakeOpt" } else { "" }
-    $cmd = "export PS4_PAYLOAD_SDK=/opt/ps4-payload-sdk; export PS5_PAYLOAD_SDK=/opt/ps5-payload-sdk; ./build.sh$arg"
-    Log-Info "Starting WSL build..."
-    wsl bash -c $cmd
-    if ($LASTEXITCODE -ne 0) { Log-Error "WSL build failed"; exit 1 }
-    Log-Ok "WSL build completed"
+function Invoke-WSLBuild {
+    param([string]$Target)
+
+    Write-Section "WSL Build  ($Target)"
+    Log-Step "Invoking build.sh in WSL..."
+
+    $cmd = "export PS4_PAYLOAD_SDK=$PS4_SDK && " +
+           "export PS5_PAYLOAD_SDK=$PS5_SDK && " +
+           "./build.sh $Target"
+
+    wsl bash -lc $cmd
+
+    if ($LASTEXITCODE -ne 0) {
+        Log-Error "WSL build failed for $Target (exit $LASTEXITCODE)"
+    }
+
+    Log-Ok "WSL build completed  ($Target)"
 }
 
-function Run-MSBuild {
-    $Solution = Join-Path $PSScriptRoot "libraries/C#/NexusFramework.slnx"
-    $dllOutput = Join-Path $PSScriptRoot "libraries/C#/bin/Release/netstandard2.1/NexusFramework.dll"
-    if (Test-Path $dllOutput) { Remove-Item $dllOutput }
-    $Config = "Release"; $Platform="Any CPU"
-    Log-Info ("Building solution ({0} | {1})..." -f $Config, $Platform)
-    $vswhere = "${env:ProgramFiles(x86)}\Microsoft Visual Studio\Installer\vswhere.exe"
-    if (-not (Test-Path $vswhere)) { Log-Error "vswhere.exe not found"; exit 1 }
-    $msbuild = & $vswhere -latest -prerelease -requires Microsoft.Component.MSBuild -find "MSBuild\**\Bin\MSBuild.exe" | Select-Object -First 1
-    if (-not $msbuild) { Log-Error "MSBuild not found"; exit 1 }
-    $log = Join-Path $env:TEMP "msbuild_temp.log"
-    & $msbuild $Solution /p:Configuration=$Config /p:Platform="$Platform" /t:Build *> $log
-    if ($LASTEXITCODE -ne 0) { Get-Content $log; Log-Error "MSBuild failed"; exit 1 }
-    Remove-Item $log -ErrorAction SilentlyContinue
-    Log-Ok "MSBuild succeeded"
-}
+function Invoke-MSBuild {
+    Write-Section ".NET Build"
 
-# -------------------- Networking --------------------
-function Test-PortOpen { param($IP,$Port)
-    try { $c=[Net.Sockets.TcpClient]::new(); $c.Connect($IP,$Port); $c.Close(); return $true } catch { return $false }
+    $solution = Join-Path $PSScriptRoot $SOLUTION
+
+    if (-not (Test-Path $solution)) {
+        Log-Error "Solution not found: $solution"
+    }
+
+    if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) {
+        Log-Error ".NET SDK not found — ensure dotnet is in PATH"
+    }
+
+    Log-Step "Building $([System.IO.Path]::GetFileName($solution))..."
+
+    dotnet build $solution -c Release --nologo
+
+    if ($LASTEXITCODE -ne 0) {
+        Log-Error ".NET build failed (exit $LASTEXITCODE)"
+    }
+
+    Log-Ok ".NET build succeeded"
 }
 
 function Send-TcpPayload {
-    param($IP,$Port,$Path,$Retries=5)
-    if (-not (Test-Path $Path)) { Log-Error "File not found: $Path"; exit 1 }
-    $bytes = [IO.File]::ReadAllBytes($Path)
+    param([string]$IP, [int]$Port, [string]$Path, [bool]$Soft)
 
-    for ($i=1; $i -le $Retries; $i++) {
-        try {
-            $client = [Net.Sockets.TcpClient]::new()
-            $client.Connect($IP,$Port)
-            $stream = $client.GetStream()
-            $stream.Write($bytes,0,$bytes.Length)
-            $stream.Close(); $client.Close()
-            Log-Ok ("Sent {0} bytes -> {1}:{2}" -f $bytes.Length, $IP, $Port)
-            return
+    if (-not (Test-Path $Path)) {
+        if ($Soft) { Log-Warn "Payload not found: $Path"; return $false }
+        Log-Error "Payload not found: $Path"
+    }
+
+    $bytes = [IO.File]::ReadAllBytes($Path)
+    Log-Step ("Sending {0:N0} bytes → {1}:{2} ..." -f $bytes.Length, $IP, $Port)
+
+    try {
+        $client = [Net.Sockets.TcpClient]::new()
+        $client.Connect($IP, $Port)
+        $stream = $client.GetStream()
+        $stream.Write($bytes, 0, $bytes.Length)
+        $stream.Flush()
+        $stream.Close()
+        $client.Close()
+        Log-Ok ("Payload delivered  ({0:N0} bytes → {1}:{2})" -f $bytes.Length, $IP, $Port)
+        return $true
+    }
+    catch {
+        $msg = "TCP send failed to {0}:{1} — {2}" -f $IP, $Port, $_.Exception.Message
+        if ($Soft) { Log-Warn $msg; return $false }
+        Log-Error $msg
+    }
+}
+
+function Invoke-UnloadAndWait {
+    param([string]$IP, [int]$PayloadPort, [bool]$Soft)
+
+    Log-Step "Checking if Nexus is running on port $NEXUS_PORT..."
+
+    $loaderUp = Test-TcpPort $IP $NEXUS_PORT
+
+    if (-not $loaderUp) {
+        Log-Info "No loader detected — skipping unload"
+        return $true
+    }
+
+    Log-Info "Nexus is running — sending unload request..."
+
+    try {
+        $req                  = [Net.HttpWebRequest]::Create("http://$IP`:$NEXUS_PORT/unload")
+        $req.Method           = "GET"
+        $req.Timeout          = $HTTP_TIMEOUT_MS
+        $req.ReadWriteTimeout = $HTTP_TIMEOUT_MS
+        $req.KeepAlive        = $false
+
+        $resp = $req.GetResponse()
+        $resp.Close()
+
+        Log-Ok "Unload acknowledged"
+    }
+    catch [Net.WebException] {
+        if ($_.Exception.Status -eq [Net.WebExceptionStatus]::ReceiveFailure -or
+            $_.Exception.Status -eq [Net.WebExceptionStatus]::ConnectionClosed) {
+            Log-Ok "Unload sent (connection dropped — expected)"
         }
-        catch {
-            Log-Warn ("Attempt {0} failed to connect to {1}:{2}, retrying..." -f $i, $IP, $Port)
-            Start-Sleep -Seconds 1
+        else {
+            Log-Warn ("Unload request returned an error: " + $_.Exception.Message)
         }
     }
-    Log-Error ("Failed to send payload to {0}:{1} after {2} attempts" -f $IP, $Port, $Retries)
-    exit 1
+    catch {
+        Log-Warn ("Unload request failed: " + $_.Exception.Message)
+    }
+
+    Log-Step "Waiting for port $NEXUS_PORT to close (timeout ${UNLOAD_TIMEOUT_S}s)..."
+
+    $deadline = (Get-Date).AddSeconds($UNLOAD_TIMEOUT_S)
+    $closed   = $false
+
+    while ((Get-Date) -lt $deadline) {
+        Start-Sleep -Milliseconds 300
+        if (-not (Test-TcpPort $IP $NEXUS_PORT)) { $closed = $true; break }
+    }
+
+    if (-not $closed) {
+        $msg = "Nexus still answering on $NEXUS_PORT after ${UNLOAD_TIMEOUT_S}s"
+        if ($Soft) { Log-Warn $msg; return $false }
+        Log-Error "$msg — aborting"
+    }
+
+    Log-Ok "Nexus unloaded"
+
+    if (-not (Test-TcpPort $IP $PayloadPort)) {
+        $msg = "Loader port $PayloadPort is not open"
+        if ($Soft) { Log-Warn $msg; return $false }
+        Log-Error "$msg — aborting"
+    }
+
+    Log-Ok "Port $PayloadPort ready — proceeding to send"
+    return $true
+}
+
+function Test-TcpPort {
+    param([string]$IP, [int]$Port, [int]$TimeoutMs = 1500)
+    $client = [Net.Sockets.TcpClient]::new()
+    try {
+        return $client.ConnectAsync($IP, $Port).Wait($TimeoutMs) -and $client.Connected
+    }
+    catch { return $false }
+    finally { $client.Dispose() }
 }
 
 function Send-Payload {
-    param($MakeOpt,$IP)
-    switch ($MakeOpt) {
-        "ps4" {
-            $ElfLdr = Join-Path $PSScriptRoot "libraries/C#/payloads/elfldr-ps4.elf"
-            $Nexus  = Join-Path $PSScriptRoot "console/output/nexus-ps4.elf"
-            Log-Info "Sending elfldr..."
-            Send-TcpPayload $IP 9090 $ElfLdr -Retries 5
-            Log-Info "Waiting for listener (9021)..."
-            for ($i=0; $i -lt 10; $i++) {
-                if (Test-PortOpen $IP 9021) { break }
-                Start-Sleep -Seconds 1
-            }
-        }
-        "ps5" {
-            $Nexus = Join-Path $PSScriptRoot "console/output/nexus-ps5.elf"
-        }
-        default { Log-Warn "No payload send logic for $MakeOpt" }
-    }
-    
-    Start-Sleep -Seconds 1
-    Send-TcpPayload $IP 9021 $Nexus -Retries 5
+    param([string]$Target, [string]$IP, [bool]$Soft)
 
-    Log-Ok "Payload delivery completed"
+    $port    = $PAYLOAD_PORT[$Target]
+    $payload = Join-Path $PSScriptRoot $PAYLOAD_PATH[$Target]
+
+    Write-Section "Send  ($Target  →  $IP`:$port)"
+
+    $online = (Test-TcpPort $IP $port) -or (Test-TcpPort $IP $NEXUS_PORT)
+
+    if (-not $online) {
+        $msg = "$Target unreachable at $IP (ports $port / $NEXUS_PORT closed)"
+        if ($Soft) { Log-Warn "$msg — skipping"; return $false }
+        Log-Error $msg
+    }
+
+    if (-not (Invoke-UnloadAndWait -IP $IP -PayloadPort $port -Soft $Soft)) {
+        Log-Warn "$Target skipped — console did not become ready"
+        return $false
+    }
+
+    return (Send-TcpPayload -IP $IP -Port $port -Path $payload -Soft $Soft)
 }
 
-# -------------------- Main Switch --------------------
+function Send-All {
+    param([string[]]$Targets, [string]$TargetIP)
+
+    $soft = $Targets.Count -gt 1
+    $ok   = @()
+    $bad  = @()
+
+    foreach ($t in $Targets) {
+        $ip = Resolve-IP $t $TargetIP
+        if (Send-Payload -Target $t -IP $ip -Soft $soft) { $ok += $t } else { $bad += $t }
+    }
+
+    if (-not $soft) { return }
+
+    Write-Section "Summary"
+    if ($ok.Count)  { Log-Ok   ("Sent:    " + ($ok  -join ", ")) }
+    if ($bad.Count) { Log-Warn ("Skipped: " + ($bad -join ", ")) }
+    if ($ok.Count -eq 0) { Log-Error "No consoles received the payload" }
+}
+
+try { Clear-Host } catch { }
+Write-Banner
+
+if ($Command -eq "help") { Show-Usage }
+
+if (-not $Target) { $Target = "all" }
+
+$Target = $Target.ToLower()
+
+if ($Target -notin @("ps4","ps5","all")) {
+    Log-Error "Invalid target '$Target' — must be ps4, ps5 or all"
+}
+
+if ($Target -eq "all" -and $TargetIP) {
+    Log-Error "IP override cannot be used with target 'all' — specify a single target"
+}
+
+$targets = if ($Target -eq "all") { $ALL_TARGETS } else { @($Target) }
+
+if ($Target -eq "all") { Log-Info ("Target: all  (" + ($ALL_TARGETS -join ", ") + ")") }
+
 switch ($Command) {
     "build" {
-        if (-not $MakeOpt) { Log-Error "Provide MakeOpt (ps4/ps5) for build"; exit 1 }
-        $BuildOpt = $MakeOpt.ToLower()
-        Run-WSLBuild -MakeOpt $BuildOpt
-        Run-MSBuild
+        foreach ($t in $targets) { Invoke-WSLBuild $t }
+        Invoke-MSBuild
     }
+
     "send" {
-        if (-not $MakeOpt) { Log-Error "Provide target console (ps4/ps5)"; exit 1 }
-        $Console = $MakeOpt.ToLower()
-        $IP = Resolve-IP -MakeOpt $Console -TargetIP $TargetIP
-        Send-Payload -MakeOpt $Console -IP $IP
+        Send-All -Targets $targets -TargetIP $TargetIP
     }
+
     "buildsend" {
-        if (-not $MakeOpt) { Log-Error "Provide MakeOpt (ps4/ps5)"; exit 1 }
-        $BuildOpt = $MakeOpt.ToLower()
-        Run-WSLBuild -MakeOpt $BuildOpt
-        Run-MSBuild
-        $IP = Resolve-IP -MakeOpt $BuildOpt -TargetIP $TargetIP
-        Send-Payload -MakeOpt $BuildOpt -IP $IP
+        foreach ($t in $targets) { Invoke-WSLBuild $t }
+        Invoke-MSBuild
+        Send-All -Targets $targets -TargetIP $TargetIP
     }
-    default { Log-Error "Unknown command: $Command"; exit 1 }
 }
+
+Write-Host ""

@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>libframe4</AssemblyName>
+    <RootNamespace>libframe4</RootNamespace>
+    <DefineConstants>$(DefineConstants);LIBFRAME4</DefineConstants>
+    <Description>Frame4's libframe4 API for PS4 and PS5, on NexusFramework.</Description>
+    <Version>0.3.2</Version>
+    <AssemblyVersion>1.0.0.0</AssemblyVersion>
+  </PropertyGroup>
+</Project>

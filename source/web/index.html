@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" manifest="cache.manifest" data-version="@page-version@">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>webMAN</title>
+  <link rel="icon" href="assets/logo.png">
+  <link rel="stylesheet" href="assets/app.css">
+</head>
+
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <a class="brand" href="#/dashboard">
+        <span class="brand-logo"><img src="assets/logo.png" alt=""></span>
+        <span class="brand-text"><b>webMAN</b><small>NexusFramework</small></span>
+      </a>
+      <nav class="nav" id="nav"></nav>
+      <div class="sidebar-foot" id="sidebar-foot"></div>
+    </aside>
+
+    <div class="nav-backdrop" id="nav-backdrop"></div>
+
+    <header class="topbar">
+      <button class="menu-btn" id="menu-btn" type="button" aria-label="Menu">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+      <div class="topbar-title">
+        <h1 id="page-title">&nbsp;</h1>
+        <p id="page-subtitle"></p>
+      </div>
+      <div class="topbar-status" id="status"></div>
+    </header>
+
+    <main class="view" id="view"></main>
+
+    <nav class="tabbar" id="tabbar"></nav>
+  </div>
+
+  <div class="toasts" id="toasts"></div>
+  <div class="modal-root" id="modal-root"></div>
+
+  <script src="js/core.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/privacy.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/dropdown.js"></script>
+  <script src="js/colorpicker.js"></script>
+  <script src="js/loader.js"></script>
+  <script src="js/hexedit.js"></script>
+  <script src="js/cheats.js"></script>
+  <script src="js/offline.js"></script>
+  <script src="js/pages/dashboard.js"></script>
+  <script src="js/pages/apps.js"></script>
+  <script src="js/pages/payloads.js"></script>
+  <script src="js/pages/system.js"></script>
+  <script src="js/pages/processes.js"></script>
+  <script src="js/pages/memory.js"></script>
+  <script src="js/pages/debugger.js"></script>
+  <script src="js/pages/kernel.js"></script>
+  <script src="js/pages/files.js"></script>
+  <script src="js/pages/logs.js"></script>
+  <script src="js/pages/settings.js"></script>
+  <script src="js/app.js"></script>
+</body>
+
+</html>

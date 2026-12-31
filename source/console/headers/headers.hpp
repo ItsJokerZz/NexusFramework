@@ -1,36 +1,38 @@
 #pragma once
 
-/* ============================
-   Standard C Headers
-   ============================ */
+#include <inttypes.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <time.h>
 
-/* ============================
-   C++ Standard Library Headers
-   ============================ */
-#ifdef __cplusplus
 #include <algorithm>
+#include <atomic>
+#include <chrono>
 #include <csignal>
 #include <cstdarg>
 #include <cstdio>
+#include <deque>
 #include <filesystem>
 #include <fstream>
-#include <inttypes.h>
+#include <functional>
+#include <memory>
 #include <mutex>
+#include <new>
 #include <regex>
 #include <sstream>
+#include <stdexcept>
 #include <string>
+#include <string_view>
+#include <type_traits>
 #include <vector>
-#endif
 
-/* ============================
-   POSIX / System Headers
-   ============================ */
 #include <dirent.h>
+#include <elf.h>
+#include <errno.h>
 #include <fcntl.h>
+#include <pthread.h>
 #include <unistd.h>
 
 #include <arpa/inet.h>
@@ -53,9 +55,6 @@
 #include <sys/user.h>
 #include <sys/wait.h>
 
-/* ============================
-   Platform / Payload SDK
-   ============================ */
 #ifdef __PROSPERO__
 #include <ps5/kernel.h>
 #include <ps5/klog.h>
@@ -68,33 +67,53 @@
 #include <ps4/nid.h>
 #endif
 
-/* ============================
-   External Libraries
-   ============================ */
-#include "elfldr.hpp"
+#include <nineS.hpp>
+#include <ptrace.h>
+
 #include "hde64.hpp"
-#include "nineS.hpp"
-#include "nlohmann_json.hpp"
-#include "ptrace.hpp"
+#include <nlohmann/json.hpp>
 #include "sfo_parser.hpp"
 
-/* ============================
-   Project Headers
-   ============================ */
-#include "api_commands.hpp"
-#include "global_defs.hpp"
-#include "memory_utils.hpp"
-#include "process_utils.hpp"
-#include "sdk_defs.hpp"
-#include "server_threads.hpp"
-#include "server_utils.hpp"
-#include "system_utils.hpp"
-
-/* ============================
-   C++ Aliases / Namespaces
-   ============================ */
-#ifdef __cplusplus
 using json = nlohmann::json;
 namespace fs = std::filesystem;
-using namespace cmds;
-#endif
+
+#include "global_defs.hpp"
+#include "sdk_defs.hpp"
+#include "common.hpp"
+
+#include "request.hpp"
+#include "response.hpp"
+#include "router.hpp"
+#include "server.hpp"
+
+#include "utils/assembler.hpp"
+#include "utils/condition.hpp"
+#include "utils/core_dump.hpp"
+#include "utils/memory.hpp"
+#include "utils/process.hpp"
+#include "utils/relocate.hpp"
+#include "utils/system.hpp"
+#include "utils/kernel_memory.hpp"
+#include "utils/access.hpp"
+#include "utils/digest.hpp"
+#include "utils/inflate.hpp"
+#include "utils/http_client.hpp"
+#include "utils/file_job.hpp"
+#include "utils/archive.hpp"
+#include "utils/package.hpp"
+
+#include "commands/connection.hpp"
+#include "commands/system.hpp"
+#include "commands/kernel.hpp"
+#include "commands/process.hpp"
+#include "commands/memory.hpp"
+#include "commands/files.hpp"
+#include "commands/install.hpp"
+#include "commands/discovery.hpp"
+#include "commands/automation.hpp"
+#include "commands/injection.hpp"
+#include "commands/scanner.hpp"
+#include "commands/code.hpp"
+#include "commands/debugger.hpp"
+
+#include "wire/ps4debug.hpp"

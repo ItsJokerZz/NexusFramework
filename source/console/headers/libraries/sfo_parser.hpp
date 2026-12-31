@@ -1,5 +1,3 @@
-// https://github.com/LightningMods/Itemzflow/blob/main/itemzflow/include/sfo.hpp
-
 #pragma once
 
 #define u8 uint8_t
@@ -85,7 +83,6 @@ public:
         return rv;
     }
 
-    // apparently doesn't work
     template <>
     inline std::string operator[](SfoEntry *e)
     {
@@ -98,7 +95,7 @@ public:
         return s;
     }
 
-    inline SfoEntry *_ent(u32 index) //  operator[]
+    inline SfoEntry *_ent(u32 index)
     {
         if (hdr && entries && index < hdr->entryCount && size > (sizeof(SfoHeader) + sizeof(SfoEntry) * index))
             return &entries[index];
@@ -111,7 +108,7 @@ public:
     {
         for (u32 i = 0; i < hdr->entryCount; i++)
         {
-            SfoEntry *e = _ent(i); // &entries[i];
+            SfoEntry *e = _ent(i);
             std::string k;
             if (e && getEntryKey(e, k) && k == key)
             {
@@ -126,7 +123,7 @@ public:
     {
         for (u32 i = 0; i < hdr->entryCount; i++)
         {
-            SfoEntry *e = _ent(i); // &entries[i];
+            SfoEntry *e = _ent(i);
             std::string k;
             if (e && getEntryKey(e, k) && k == key)
             {
@@ -136,13 +133,12 @@ public:
         return ~0;
     }
 
-    // yet same specialization works fine here
     template <>
     std::string GetValueFor(const std::string key)
     {
         for (u32 i = 0; i < hdr->entryCount; i++)
         {
-            SfoEntry *e = _ent(i); // &entries[i];
+            SfoEntry *e = _ent(i);
             std::string k;
             if (e && getEntryKey(e, k) && k == key)
             {
@@ -159,7 +155,7 @@ public:
 
         keyStr = "INVALID";
         if (fileOffs < size)
-        { // ParamLen2 ?
+        {
             keyStr = std::string((const char *)(data + fileOffs));
             return true;
         }
@@ -167,7 +163,7 @@ public:
     }
     inline bool getEntryKey(u32 index, std::string &keyStr)
     {
-        SfoEntry *e = _ent(index); // this->operator[](index);
+        SfoEntry *e = _ent(index);
         return e && getEntryKey(e, keyStr);
     }
 
@@ -185,7 +181,7 @@ public:
     }
     inline bool getEntryData(u32 index, std::vector<u8> &data)
     {
-        SfoEntry *e = _ent(index); // this->operator[](index);
+        SfoEntry *e = _ent(index);
         return e && getEntryData(e, data);
     }
 
@@ -220,7 +216,7 @@ public:
     }
     std::string GetString(u32 index, std::string defVal = std::string(), bool *res = nullptr)
     {
-        SfoEntry *e = _ent(index); // this->operator[](index);
+        SfoEntry *e = _ent(index);
         return GetString(e, defVal, res);
     }
 
@@ -243,7 +239,6 @@ public:
         return rv;
     }
 
-    // T must be integer
     template <typename T>
     inline T GetValue(SfoEntry *e, T defVal = ~0, bool *res = nullptr)
     {
@@ -253,7 +248,7 @@ public:
     template <typename T>
     inline T GetValue(u32 index, T defVal = ~0, bool *res = nullptr)
     {
-        SfoEntry *e = _ent(index); // this->operator[](index);
+        SfoEntry *e = _ent(index);
         return T(GetValue(e, defVal, res));
     }
 
@@ -264,7 +259,7 @@ public:
             SfoEntry *e = &entries[i];
             printf("SfoEntry[%d]: \"%20s\" fmt: 0x%X len: %d ", i, GetKey(e).c_str(), e->paramFmt, e->paramLen);
             if (isNum(e))
-                printf("0x%08X", GetValue(e)); // u32(this->operator[](e)));
+                printf("0x%08X", GetValue(e));
             else if (isText(e))
                 printf("\"%s\"", GetString(e).c_str());
             else

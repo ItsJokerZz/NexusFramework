@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="NexusFramework.csproj" />
+  <Project Path="compat/libdebug/libdebug.csproj" />
+  <Project Path="compat/libframe4/libframe4.csproj" />
+</Solution>

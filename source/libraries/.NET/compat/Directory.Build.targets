@@ -1,0 +1,24 @@
+<Project>
+  <ItemGroup>
+    <Compile Include="..\Shared\*.cs" LinkBase="Shared" />
+    <ProjectReference Include="..\..\NexusFramework.csproj" Private="false" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="$(NuGetPackageRoot)system.text.json\$(JsonVersion)\lib\net462\System.Text.Json.dll" LogicalName="netfx/System.Text.Json" Visible="false" />
+    <EmbeddedResource Include="$(NuGetPackageRoot)system.text.encodings.web\$(JsonVersion)\lib\net462\System.Text.Encodings.Web.dll" LogicalName="netfx/System.Text.Encodings.Web" Visible="false" />
+    <EmbeddedResource Include="$(NuGetPackageRoot)system.io.pipelines\$(JsonVersion)\lib\net462\System.IO.Pipelines.dll" LogicalName="netfx/System.IO.Pipelines" Visible="false" />
+    <EmbeddedResource Include="$(NuGetPackageRoot)microsoft.bcl.asyncinterfaces\$(JsonVersion)\lib\net462\Microsoft.Bcl.AsyncInterfaces.dll" LogicalName="netfx/Microsoft.Bcl.AsyncInterfaces" Visible="false" />
+    <EmbeddedResource Include="$(NuGetPackageRoot)system.buffers\4.6.1\lib\net462\System.Buffers.dll" LogicalName="netfx/System.Buffers" Visible="false" />
+    <EmbeddedResource Include="$(NuGetPackageRoot)system.memory\4.6.3\lib\net462\System.Memory.dll" LogicalName="netfx/System.Memory" Visible="false" />
+    <EmbeddedResource Include="$(NuGetPackageRoot)system.numerics.vectors\4.6.1\lib\net462\System.Numerics.Vectors.dll" LogicalName="netfx/System.Numerics.Vectors" Visible="false" />
+    <EmbeddedResource Include="$(NuGetPackageRoot)system.runtime.compilerservices.unsafe\6.1.2\lib\net462\System.Runtime.CompilerServices.Unsafe.dll" LogicalName="netfx/System.Runtime.CompilerServices.Unsafe" Visible="false" />
+    <EmbeddedResource Include="$(NuGetPackageRoot)system.threading.tasks.extensions\4.6.3\lib\net462\System.Threading.Tasks.Extensions.dll" LogicalName="netfx/System.Threading.Tasks.Extensions" Visible="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="$(NuGetPackageRoot)system.text.json\$(JsonVersion)\lib\netstandard2.0\System.Text.Json.dll" LogicalName="core/System.Text.Json" Visible="false" />
+    <EmbeddedResource Include="$(NuGetPackageRoot)system.text.encodings.web\$(JsonVersion)\lib\netstandard2.0\System.Text.Encodings.Web.dll" LogicalName="core/System.Text.Encodings.Web" Visible="false" />
+    <EmbeddedResource Include="$(NuGetPackageRoot)system.io.pipelines\$(JsonVersion)\lib\netstandard2.0\System.IO.Pipelines.dll" LogicalName="core/System.IO.Pipelines" Visible="false" />
+    <EmbeddedResource Include="$(NuGetPackageRoot)microsoft.bcl.asyncinterfaces\$(JsonVersion)\lib\netstandard2.0\Microsoft.Bcl.AsyncInterfaces.dll" LogicalName="core/Microsoft.Bcl.AsyncInterfaces" Visible="false" />
+  </ItemGroup>
+</Project>

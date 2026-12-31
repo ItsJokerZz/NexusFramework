@@ -1,0 +1,143 @@
+<UserControl x:Class="ConsoleManager.Pages.OverviewPage"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:local="clr-namespace:ConsoleManager">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="When" />
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition />
+            <RowDefinition Height="272" />
+        </Grid.RowDefinitions>
+
+        <Border Style="{StaticResource Card}">
+            <DockPanel>
+                <Border DockPanel.Dock="Left" Width="84" Height="84" CornerRadius="9" Background="{DynamicResource Surface2}" Margin="0,0,18,0">
+                    <Grid>
+                        <TextBlock Style="{StaticResource Glyph}" FontSize="34" Text="&#xE7FC;" Foreground="{DynamicResource Muted}" />
+                        <Border CornerRadius="9">
+                            <Border.Background>
+                                <ImageBrush x:Name="AppImage" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality" />
+                            </Border.Background>
+                        </Border>
+                    </Grid>
+                </Border>
+                <Button x:Name="CloseButton" DockPanel.Dock="Right" Content="Close game" VerticalAlignment="Center" Click="OnClose" />
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock x:Name="AppState" Style="{StaticResource Quiet}" />
+                    <TextBlock x:Name="AppName" Style="{StaticResource Title}" Margin="0,2" />
+                    <TextBlock x:Name="AppText" Style="{StaticResource Quiet}" />
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <UniformGrid x:Name="Vitals" Grid.Row="1" Rows="1" Margin="-5,12" />
+
+        <Grid x:Name="Graphs" Grid.Row="2" Margin="0,0,0,12" SizeChanged="OnGraphSize">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+            <Border Style="{StaticResource Card}" Padding="13,10,13,6">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Quiet}" Text="CPU load, last 5 minutes" />
+                    <local:Graph x:Name="LoadGraph" />
+                </DockPanel>
+            </Border>
+            <Border Grid.Column="2" Style="{StaticResource Card}" Padding="13,10,13,6">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <Ellipse Width="8" Height="8" Fill="{DynamicResource Accent}" />
+                            <TextBlock Style="{StaticResource Quiet}" Text="CPU" Margin="6,0,14,0" />
+                            <Ellipse Width="8" Height="8" Fill="{DynamicResource Warn}" />
+                            <TextBlock Style="{StaticResource Quiet}" Text="SoC" Margin="6,0,0,0" />
+                        </StackPanel>
+                        <TextBlock Style="{StaticResource Quiet}" Text="Temperature" />
+                    </DockPanel>
+                    <local:Graph x:Name="HeatGraph" />
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <Grid Grid.Row="3">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="1.15*" />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition />
+                <ColumnDefinition Width="12" />
+                <ColumnDefinition />
+            </Grid.ColumnDefinitions>
+
+            <Border Style="{StaticResource Card}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="&#xE712;" ToolTip="More: second line, button and picture" Click="OnNotifyMore" />
+                        <TextBlock Style="{StaticResource Heading}" Text="Notification" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource Primary}" Content="Send" MinWidth="76" Margin="8,0,0,0" Click="OnNotify" />
+                        <ComboBox x:Name="NotifyIcon" />
+                    </DockPanel>
+                    <TextBox x:Name="NotifyText" Style="{StaticResource Area}" Tag="Message to show on the console" MinHeight="60" />
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Column="2" Style="{StaticResource Card}">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource Heading}" Text="Controls" Margin="0,0,0,12" />
+                        <TextBlock Style="{StaticResource Label}" Text="Buzzer" Margin="0,0,0,5" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Stop" Tag="Stop" Margin="8,0,0,0" Click="OnBuzz" />
+                            <Button DockPanel.Dock="Right" Content="Beep" Margin="8,0,0,0" Click="OnBuzz" />
+                            <ComboBox x:Name="Buzz" SelectedIndex="0">
+                                <ComboBoxItem Content="Single" Tag="Single" />
+                                <ComboBoxItem Content="Double" Tag="Double" />
+                                <ComboBoxItem Content="Triple" Tag="Triple" />
+                                <ComboBoxItem Content="Keep on" Tag="Continuous" />
+                            </ComboBox>
+                        </DockPanel>
+                        <TextBlock Style="{StaticResource Label}" Text="Front light" Margin="0,14,0,5" />
+                        <ComboBox x:Name="Light" SelectionChanged="OnLight" />
+                        <TextBlock x:Name="FanLabel" Style="{StaticResource Label}" Text="Fan threshold" Margin="0,14,0,5" />
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Content="Set" Margin="8,0,0,0" Click="OnFan" />
+                            <ComboBox x:Name="Fan" />
+                        </DockPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+
+            <Border Grid.Column="4" Style="{StaticResource Card}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Heading}" Text="Console" Margin="0,0,0,8" />
+                    <ItemsControl x:Name="Facts" Focusable="False">
+                        <ItemsControl.Template>
+                            <ControlTemplate TargetType="ItemsControl">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                                    <ItemsPresenter />
+                                </ScrollViewer>
+                            </ControlTemplate>
+                        </ItemsControl.Template>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Height="27">
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource Icon}" Width="26" Height="26" FontSize="12" Content="&#xE8C8;"
+                                            ToolTip="Copy" Click="OnCopy" Visibility="{Binding Secret, Converter={StaticResource When}}" />
+                                    <TextBlock Text="{Binding Label}" Style="{StaticResource Quiet}" Width="78" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding Shown}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                </DockPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </DockPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

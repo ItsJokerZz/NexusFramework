@@ -1,0 +1,27 @@
+[submodule "source/console/deps/lib-ptrace"]
+	path = source/console/deps/lib-ptrace
+	url = https://github.com/ps-payload-dev/lib-ptrace.git
+	branch = main
+[submodule "source/console/deps/NineS"]
+	path = source/console/deps/NineS
+	url = https://github.com/ps-payload-dev/NineS.git
+	branch = main
+[submodule "source/console/deps/elfldr"]
+	path = source/console/deps/elfldr
+	url = https://github.com/ps-payload-dev/elfldr-nxg.git
+	branch = main
+[submodule "source/console/deps/json"]
+	shallow = true
+	path = source/console/deps/json
+	url = https://github.com/nlohmann/json.git
+[submodule "source/console/deps/zydis"]
+	path = source/console/deps/zydis
+	url = https://github.com/zyantific/zydis.git
+	branch = master
+[submodule "source/console/deps/asmjit"]
+	path = source/console/deps/asmjit
+	url = https://github.com/asmjit/asmjit.git
+[submodule "source/console/deps/asmtk"]
+	path = source/console/deps/asmtk
+	url = https://github.com/asmjit/asmtk.git
+	branch = master

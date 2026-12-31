@@ -1,0 +1,175 @@
+<Window x:Class="ConsoleManager.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:ConsoleManager"
+        Title="Nexus Console Manager" Icon="Assets/icon.ico" MinWidth="1120" MinHeight="700" Foreground="{DynamicResource Text}"
+        Background="{DynamicResource Bg}" FontFamily="{StaticResource Ui}" FontSize="13"
+        WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="When" />
+        <local:Unless x:Key="Not" />
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="248" />
+            <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+
+        <Border Background="{DynamicResource Field}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="12">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,6,0,18">
+                    <Border Width="36" Height="36" CornerRadius="9" Background="{DynamicResource Accent}">
+                        <Canvas Width="36" Height="36">
+                            <Rectangle Canvas.Left="7.5" Canvas.Top="9.5" Width="21" Height="7" RadiusX="2" RadiusY="2" Opacity="0.6" Fill="{DynamicResource OnAccent}" />
+                            <Rectangle Canvas.Left="7.5" Canvas.Top="18.5" Width="21" Height="8.5" RadiusX="2" RadiusY="2" Fill="{DynamicResource OnAccent}" />
+                            <Ellipse Canvas.Left="22.5" Canvas.Top="21" Width="3.5" Height="3.5" Fill="{DynamicResource Accent}" />
+                        </Canvas>
+                    </Border>
+                    <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Style="{StaticResource Heading}" Text="Console Manager" />
+                        <TextBlock Style="{StaticResource Quiet}" Text="NexusFramework" />
+                    </StackPanel>
+                </StackPanel>
+
+                <DockPanel DockPanel.Dock="Bottom" Margin="0,12,0,0">
+                    <Button DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="&#xE713;" ToolTip="Settings" Click="OnSettings" />
+                    <Button Content="Add console" Click="OnAdd" Margin="0,0,6,0" />
+                </DockPanel>
+
+                <DockPanel DockPanel.Dock="Top" Margin="8,0,0,6">
+                    <Button x:Name="ScanButton" DockPanel.Dock="Right" Style="{StaticResource Icon}" Height="28" Width="28" FontSize="13"
+                            Content="&#xE72C;" ToolTip="Look for consoles on the network" Click="OnScan" />
+                    <TextBlock Style="{StaticResource Heading}" Text="Consoles" VerticalAlignment="Center" />
+                </DockPanel>
+
+                <Grid>
+                    <ListBox x:Name="Consoles" IsSynchronizedWithCurrentItem="False" SelectionChanged="OnConsole">
+                        <ListBox.GroupStyle>
+                            <GroupStyle>
+                                <GroupStyle.HeaderTemplate>
+                                    <DataTemplate>
+                                        <TextBlock Style="{StaticResource Quiet}" Text="{Binding Name}" Margin="8,8,0,5" />
+                                    </DataTemplate>
+                                </GroupStyle.HeaderTemplate>
+                            </GroupStyle>
+                        </ListBox.GroupStyle>
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <DockPanel Background="Transparent">
+                                    <DockPanel.ContextMenu>
+                                        <ContextMenu>
+                                            <MenuItem Header="Save to list" Click="OnSaveConsole" Visibility="{Binding IsSaved, Converter={StaticResource Not}}" />
+                                            <MenuItem Header="Edit" Click="OnEdit" Visibility="{Binding IsSaved, Converter={StaticResource When}}" />
+                                            <MenuItem Header="Use as default" Click="OnDefault" Visibility="{Binding IsSaved, Converter={StaticResource When}}" />
+                                            <MenuItem Header="Copy address" Click="OnCopyAddress" />
+                                            <MenuItem Header="Remove" Click="OnRemove" Visibility="{Binding IsSaved, Converter={StaticResource When}}" />
+                                        </ContextMenu>
+                                    </DockPanel.ContextMenu>
+                                    <Border DockPanel.Dock="Left" Width="38" Height="30" CornerRadius="7" Background="{DynamicResource Surface2}" Margin="0,0,11,0">
+                                        <TextBlock Text="{Binding Type}" FontSize="11" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                                   Foreground="{DynamicResource Text2}" />
+                                    </Border>
+                                    <Ellipse x:Name="Dot" DockPanel.Dock="Right" Width="8" Height="8" Fill="{DynamicResource LineStrong}" ToolTip="{Binding Status}" />
+                                    <Button DockPanel.Dock="Right" Style="{StaticResource Icon}" Width="26" Height="26" FontSize="12" Content="&#xE74E;" Margin="0,0,6,0"
+                                            ToolTip="Save this console" Click="OnSaveConsole" Visibility="{Binding IsSaved, Converter={StaticResource Not}}" />
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Text}" Style="{StaticResource Quiet}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DockPanel>
+                                <DataTemplate.Triggers>
+                                    <DataTrigger Binding="{Binding Presence}" Value="Nexus">
+                                        <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Ok}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Presence}" Value="On">
+                                        <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Warn}" />
+                                    </DataTrigger>
+                                    <DataTrigger Binding="{Binding Presence}" Value="Resting">
+                                        <Setter TargetName="Dot" Property="Fill" Value="{DynamicResource Warn}" />
+                                    </DataTrigger>
+                                </DataTemplate.Triggers>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                    <TextBlock x:Name="NoConsoles" Style="{StaticResource Quiet}" Margin="8,4" Visibility="Collapsed"
+                               Text="None found yet. Consoles that are on show up here by themselves, or add one by its address." />
+                </Grid>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1" Margin="22,16,22,18">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition />
+            </Grid.RowDefinitions>
+
+            <DockPanel Margin="0,0,0,8">
+                <StackPanel x:Name="HeaderButtons" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="PrivacyButton" Style="{StaticResource Icon}" ToolTip="Hide or show addresses and IDs" Click="OnPrivacy" />
+                    <Button x:Name="PowerButton" Style="{StaticResource Icon}" Content="&#xE7E8;" ToolTip="Power" Click="OnPower" Margin="2,0,8,0">
+                        <Button.ContextMenu>
+                            <ContextMenu>
+                                <MenuItem Header="Rest mode" Tag="Standby" Click="OnPowerChoice" />
+                                <MenuItem Header="Restart console" Tag="Reboot" Click="OnPowerChoice" />
+                                <MenuItem Header="Turn off" Tag="Off" Click="OnPowerChoice" />
+                                <MenuItem Header="Eject disc" Tag="Eject" Click="OnPowerChoice" />
+                            </ContextMenu>
+                        </Button.ContextMenu>
+                    </Button>
+                    <Button x:Name="LinkButton" MinWidth="104" Click="OnLink" />
+                </StackPanel>
+                <StackPanel>
+                    <TextBlock x:Name="HeaderTitle" Style="{StaticResource Title}" />
+                    <TextBlock x:Name="HeaderText" Style="{StaticResource Quiet}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </DockPanel>
+
+            <WrapPanel x:Name="Tabs" Grid.Row="1" Margin="0,0,0,14" />
+            <ContentControl x:Name="Body" Grid.Row="2" Focusable="False" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+
+            <Border x:Name="Offline" Grid.Row="1" Grid.RowSpan="2" Style="{StaticResource Card}">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="430">
+                    <TextBlock x:Name="OfflineGlyph" Style="{StaticResource Glyph}" FontSize="42" Foreground="{DynamicResource Muted}" Text="&#xE7FC;" />
+                    <TextBlock x:Name="OfflineTitle" Style="{StaticResource Title}" FontSize="19" HorizontalAlignment="Center" Margin="0,16,0,6" />
+                    <TextBlock x:Name="OfflineText" Style="{StaticResource Quiet}" FontSize="13" TextAlignment="Center" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,20,0,0">
+                        <Button x:Name="OfflineMain" Style="{StaticResource Primary}" MinWidth="120" Click="OnOfflineMain" />
+                        <Button x:Name="OfflineOther" MinWidth="120" Margin="8,0,0,0" Click="OnOfflineOther" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid x:Name="SheetLayer" Grid.ColumnSpan="2" Background="{DynamicResource Shade}" Visibility="Collapsed" KeyDown="OnSheetKey" MouseLeftButtonDown="OnSheetShade">
+            <Border x:Name="SheetCard" Style="{StaticResource Card}" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="30" Padding="22" BorderBrush="{DynamicResource LineStrong}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+                        <Button x:Name="SheetClose" DockPanel.Dock="Right" Style="{StaticResource Icon}" Content="&#xE711;" FontSize="12" ToolTip="Close window" Click="OnSheetClose" />
+                        <TextBlock x:Name="SheetTitle" Style="{StaticResource Title}" FontSize="17" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                    <ContentControl x:Name="SheetBody" Focusable="False" />
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <Grid x:Name="Overlay" Grid.ColumnSpan="2" Background="{DynamicResource Shade}" Visibility="Collapsed" KeyDown="OnDialogKey">
+            <Border Style="{StaticResource Card}" Width="440" MaxHeight="560" VerticalAlignment="Center" Padding="22" BorderBrush="{DynamicResource LineStrong}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                        <Button Content="Cancel" MinWidth="84" Click="OnDialogCancel" />
+                        <Button x:Name="DialogAction" MinWidth="84" Margin="8,0,0,0" Click="OnDialogAction" />
+                    </StackPanel>
+                    <TextBlock x:Name="DialogTitle" DockPanel.Dock="Top" Style="{StaticResource Title}" FontSize="17" TextWrapping="Wrap" />
+                    <TextBlock x:Name="DialogText" DockPanel.Dock="Top" Style="{StaticResource Quiet}" FontSize="13" Margin="0,7,0,0" />
+                    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                        <StackPanel x:Name="DialogFields" />
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <StackPanel x:Name="Toasts" Grid.Column="1" VerticalAlignment="Bottom" HorizontalAlignment="Right" Width="330" Margin="0,0,22,20" />
+    </Grid>
+</Window>
